@@ -207,11 +207,11 @@ String html_escape( const char *s, size_t max ) {
 
 // Standard web page
 const char *main_page() {
-    static const char option_fmt[] = "           <option value=\"%s\">%s</option>\n";
+    static const char option_fmt[] = "           <option value=\"%s\" data-full=\"%s\">%s</option>\n";
     static const char label_fmt[] = 
         "       <form action=\"/set\" method=\"post\" enctype=\"multipart/form-data\">\n"
         "        <div class=\"input-group\">\n"
-        "         <select id=\"selectLabel\" name=\"label\" class=\"form-select\" aria-label=\"Switch\">\n"
+        "         <select id=\"selectLabel\" name=\"label\" class=\"form-select flex-grow-0\" style=\"width:5.5em\" aria-label=\"Switch\">\n"
         "%s"
         "         </select>\n"
         "         <input type=\"text\" id=\"inputName\" name=\"name\" class=\"form-control\" placeholder=\"Name here and in Home Assistant\" aria-label=\"Name\">\n"
@@ -361,6 +361,12 @@ const char *main_page() {
         "    $.get('get?label=' + l + '&field=light', function(txt) { $('#inputLight').prop('checked', txt == '1'); });\n"
         "   }\n"
         "   loadSwitch();\n"
+        "   // the open list shows code and name, the closed field only the code\n"
+        "   function labels(full) {\n"
+        "    $('#selectLabel option').each(function() { $(this).text(full ? $(this).data('full') : this.value); });\n"
+        "   }\n"
+        "   $('#selectLabel').on('mousedown focus', function() { labels(true); });\n"
+        "   $('#selectLabel').on('change blur', function() { labels(false); });\n"
         "   $('#selectLabel').change(loadSwitch);\n"
         "  </script>\n"
         " </body>\n"
@@ -374,7 +380,7 @@ const char *main_page() {
         "    </button>\n"
         "   </div>\n";
 
-    static char label[sizeof(label_fmt) + 3 * (sizeof(option_fmt) + 8 + 6 * 64)];
+    static char label[sizeof(label_fmt) + 3 * (sizeof(option_fmt) + 12 + 6 * 64)];
     static char alert[sizeof(alert_fmt) + sizeof(web_msg)];
     static char page[sizeof(page_fmt) + sizeof(label) + sizeof(alert) + 100];
     static char curr_time[30];
@@ -390,8 +396,8 @@ const char *main_page() {
             text += " – ";
             text += html_escape(name, 64);
         }
-        char option[sizeof(option_fmt) + 8 + 6 * 64];
-        snprintf(option, sizeof(option), option_fmt, code, text.c_str());
+        char option[sizeof(option_fmt) + 12 + 6 * 64];
+        snprintf(option, sizeof(option), option_fmt, code, text.c_str(), code);
         options += option;
     }
     snprintf(label, sizeof(label), label_fmt, options.c_str());
