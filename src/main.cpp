@@ -210,13 +210,22 @@ const char *main_page() {
     static const char option_fmt[] = "           <option value=\"%s\" data-full=\"%s\">%s</option>\n";
     static const char label_fmt[] = 
         "       <form action=\"/set\" method=\"post\" enctype=\"multipart/form-data\">\n"
-        "        <div class=\"input-group\">\n"
-        "         <select id=\"selectLabel\" name=\"label\" class=\"form-select flex-grow-0\" style=\"width:5.5em\" aria-label=\"Switch\">\n"
+        "        <!-- one line on wide screens, on small ones the name gets a line of its own -->\n"
+        "        <div class=\"row g-2 align-items-center\">\n"
+        "         <div class=\"col-auto\">\n"
+        "          <select id=\"selectLabel\" name=\"label\" class=\"form-select\" style=\"width:5.5em\" aria-label=\"Switch\">\n"
         "%s"
-        "         </select>\n"
-        "         <input type=\"text\" id=\"inputName\" name=\"name\" class=\"form-control\" placeholder=\"Name here and in Home Assistant\" aria-label=\"Name\">\n"
-        "         <div class=\"input-group-text\"><input class=\"form-check-input mt-0 me-2\" type=\"checkbox\" id=\"inputLight\" name=\"light\" value=\"1\"><label for=\"inputLight\">Lamp</label></div>\n"
-        "         <button class=\"btn btn-primary\" type=\"submit\" name=\"button\" value=\"name\">Set</button>\n"
+        "          </select>\n"
+        "         </div>\n"
+        "         <div class=\"col-12 col-md order-last order-md-0\">\n"
+        "          <input type=\"text\" id=\"inputName\" name=\"name\" class=\"form-control\" placeholder=\"Name here and in Home Assistant\" aria-label=\"Name\">\n"
+        "         </div>\n"
+        "         <div class=\"col-auto\">\n"
+        "          <div class=\"form-check mb-0\"><input class=\"form-check-input\" type=\"checkbox\" id=\"inputLight\" name=\"light\" value=\"1\"><label class=\"form-check-label\" for=\"inputLight\">Lamp</label></div>\n"
+        "         </div>\n"
+        "         <div class=\"col-auto ms-auto ms-md-0\">\n"
+        "          <button class=\"btn btn-primary\" type=\"submit\" name=\"button\" value=\"name\">Set</button>\n"
+        "         </div>\n"
         "        </div>\n"
         "       </form>\n";
     static const char page_fmt[] =
