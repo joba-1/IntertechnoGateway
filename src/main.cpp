@@ -639,13 +639,18 @@ void setup_webserver() {
             "      <h1>" PROGNAME " v" VERSION "</h1>\n"
             "     </div>\n"
             "    </div>\n"
+            // the fs radio precedes the file, so its value is known when the upload starts
             "    <form method=\"POST\" action=\"/update\" enctype=\"multipart/form-data\">\n"
-            "     <div class=\"row\">\n"
-            "      <div class=\"col\">\n"
-            "       <input type=\"file\" name=\"update\">\n"
+            "     <div class=\"row g-2 align-items-center\">\n"
+            "      <div class=\"col-auto\">\n"
+            "       <div class=\"form-check form-check-inline\"><input class=\"form-check-input\" type=\"radio\" name=\"fs\" id=\"fsFirmware\" value=\"0\" checked><label class=\"form-check-label\" for=\"fsFirmware\">Firmware</label></div>\n"
+            "       <div class=\"form-check form-check-inline\"><input class=\"form-check-input\" type=\"radio\" name=\"fs\" id=\"fsFilesystem\" value=\"1\"><label class=\"form-check-label\" for=\"fsFilesystem\">Filesystem</label></div>\n"
             "      </div>\n"
-            "      <div class=\"col\">\n"
-            "       <input type=\"submit\" value=\"Update\">\n"
+            "      <div class=\"col-12 col-md\">\n"
+            "       <input class=\"form-control\" type=\"file\" name=\"update\" required>\n"
+            "      </div>\n"
+            "      <div class=\"col-auto\">\n"
+            "       <button class=\"btn btn-primary\" type=\"submit\">Update</button>\n"
             "      </div>\n"
             "     </div>\n"
             "    </form>\n"
@@ -664,8 +669,10 @@ void setup_webserver() {
         request->send(response);
     },[](AsyncWebServerRequest *request, String filename, size_t index, uint8_t *data, size_t len, bool final){
         if(!index){
-            // pio uploadfs sends spiffs.bin/littlefs.bin; ?fs=1 forces a filesystem update for any file name
-            bool is_fs = filename.indexOf("spiffs") >= 0 || filename.indexOf("littlefs") >= 0 || request->hasParam("fs");
+            // pio uploadfs sends spiffs.bin/littlefs.bin; ?fs=1 or the form choice fs=1 forces a filesystem update for any file name
+            const AsyncWebParameter *choice = request->getParam("fs", true);
+            bool is_fs = choice ? choice->value() == "1"
+                : filename.indexOf("spiffs") >= 0 || filename.indexOf("littlefs") >= 0 || request->hasParam("fs");
             Serial.printf("Update Start: %s (%s)\n", filename.c_str(), is_fs ? "filesystem" : "firmware");
             bool started;
             if (is_fs) {
